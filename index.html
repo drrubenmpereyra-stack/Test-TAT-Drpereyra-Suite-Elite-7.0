@@ -1,0 +1,607 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TAT EXPERT ELITE 7.0 | DR. RUBÉN M. PEREYRA</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;700&family=Courier+Prime:wght@400;700&display=swap" rel="stylesheet">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        :root {
+            --cyan: #00FFFF; /* Cian Quirúrgico */
+            --cyan-glow: rgba(0, 255, 255, 0.4);
+            --bg-black: #050505;
+            --panel-black: #0D0D0D;
+            --text-white: #FFFFFF;
+            --text-dim: #A0A0A0;
+            --font-main: 'Poppins', sans-serif;
+            --font-mono: 'Courier Prime', monospace;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+
+        body, html {
+            background-color: var(--bg-black);
+            color: var(--text-white);
+            font-family: var(--font-main);
+            width: 100vw;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        header {
+            background: var(--panel-black);
+            padding: 15px 30px;
+            border-bottom: 2px solid #222;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 65px;
+        }
+
+        .header-title {
+            font-size: 20px;
+            font-weight: 700;
+            color: var(--cyan);
+            letter-spacing: 2px;
+        }
+
+        .id-bar {
+            background: #080808;
+            padding: 10px 30px;
+            display: grid;
+            grid-template-columns: 2fr 0.8fr 1.2fr 2fr;
+            gap: 20px;
+            border-bottom: 1px solid #1a1a1a;
+            height: 65px;
+            align-items: center;
+        }
+
+        .id-field label {
+            display: block;
+            color: var(--cyan);
+            font-size: 10px;
+            text-transform: uppercase;
+            font-weight: 700;
+            margin-bottom: 3px;
+        }
+
+        .id-field input {
+            width: 100%;
+            background: #000;
+            border: 1px solid #333;
+            color: white;
+            padding: 6px 10px;
+            font-family: var(--font-mono);
+            font-size: 14px;
+            outline: none;
+        }
+        .id-field input:focus { border-color: var(--cyan); }
+
+        #main-layout {
+            display: grid;
+            grid-template-columns: 280px 1fr;
+            flex-grow: 1;
+            height: calc(100vh - 195px);
+            overflow: hidden;
+        }
+
+        .sidebar {
+            background: var(--panel-black);
+            border-right: 1px solid #222;
+            padding: 15px 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            overflow-y: auto;
+        }
+
+        .nav-group-title {
+            color: var(--text-dim);
+            font-size: 10px;
+            font-weight: 700;
+            text-transform: uppercase;
+            padding: 10px 10px 4px 10px;
+            letter-spacing: 1px;
+        }
+
+        .nav-btn {
+            background: #000;
+            color: #888;
+            border: 1px solid #222;
+            padding: 10px 15px;
+            text-align: left;
+            cursor: pointer;
+            font-size: 12px;
+            font-weight: 600;
+            transition: 0.2s ease;
+        }
+
+        .nav-btn.active {
+            color: var(--cyan);
+            border-color: var(--cyan);
+            box-shadow: inset 0 0 8px var(--cyan-glow);
+            background: #000a0a;
+        }
+
+        #workspace {
+            padding: 25px 35px;
+            overflow-y: auto;
+            background: linear-gradient(135deg, #050505 0%, #000a10 100%);
+        }
+
+        .section-grid {
+            display: grid;
+            grid-template-columns: 1.1fr 1fr;
+            gap: 30px;
+        }
+
+        h2.slide-subtitle {
+            font-size: 22px;
+            color: #fff;
+            margin-bottom: 20px;
+            border-left: 4px solid var(--cyan);
+            padding-left: 15px;
+            letter-spacing: 1px;
+        }
+
+        .input-group { margin-bottom: 15px; }
+
+        .hint-label {
+            cursor: help;
+            color: var(--cyan);
+            font-size: 11px;
+            font-weight: 700;
+            text-decoration: underline dotted;
+            position: relative;
+            display: inline-block;
+            margin-bottom: 6px;
+            text-transform: uppercase;
+        }
+
+        .hint-label:hover::after {
+            content: attr(data-hint);
+            position: absolute;
+            bottom: 130%; left: 0;
+            background: #111;
+            color: #fff;
+            border: 1px solid var(--cyan);
+            padding: 15px;
+            width: 440px;
+            z-index: 1000;
+            font-size: 12px;
+            line-height: 1.4;
+            font-weight: 400;
+            text-transform: none;
+            box-shadow: 0 5px 25px #000;
+            border-radius: 4px;
+        }
+
+        textarea, select, input[type="text"] {
+            width: 100%;
+            background: #000;
+            border: 1px solid #333;
+            color: #fff;
+            padding: 10px;
+            font-family: var(--font-main);
+            font-size: 14px;
+            outline: none;
+            transition: 0.2s;
+        }
+        textarea:focus, select:focus, input:focus { border-color: var(--cyan); box-shadow: 0 0 8px var(--cyan-glow); }
+
+        .stimulus-container {
+            background: #000;
+            border: 1px solid #222;
+            padding: 15px;
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+        }
+
+        .stimulus-img {
+            max-width: 100%;
+            max-height: 230px;
+            border: 1px solid #333;
+            box-shadow: 0 0 15px rgba(0,0,0,0.6);
+        }
+
+        footer {
+            padding: 15px 30px;
+            border-top: 2px solid #222;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--panel-black);
+            height: 65px;
+        }
+
+        .btn-action {
+            background: transparent;
+            color: var(--cyan);
+            border: 1px solid var(--cyan);
+            padding: 10px 25px;
+            font-family: var(--font-main);
+            font-weight: 700;
+            font-size: 13px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.3s;
+            letter-spacing: 1px;
+        }
+
+        .btn-action:hover {
+            background: var(--cyan);
+            color: #000;
+            box-shadow: 0 0 20px var(--cyan-glow);
+        }
+
+        .btn-print { border-color: #FF6A00; color: #FF6A00; }
+        .btn-print:hover { background: #FF6A00; color: #000; box-shadow: 0 0 20px rgba(255,106,0,0.4); }
+
+        .btn-pdf { background: white; color: black; border: none; }
+        .btn-pdf:hover { background: #e0e0e0; box-shadow: 0 0 15px rgba(255,255,255,0.3); }
+
+        .ia-box {
+            background: rgba(13,13,13,0.9);
+            border: 1px solid var(--cyan);
+            padding: 20px;
+            font-family: var(--font-mono);
+            font-size: 13px;
+            line-height: 1.5;
+            white-space: pre-wrap;
+            color: #00FFFF;
+            height: 365px;
+            overflow-y: auto;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="header-title">TEST DE APERCEPCIÓN TEMÁTICA (TAT) ÉLITE 7.0</div>
+        <div style="font-family: var(--font-mono); font-size: 10px; color: var(--text-dim); text-align: right; line-height: 1.3;">
+            DEPTO. PSICODIAGNÓSTICO<br>DR. Y MGTER. RUBÉN M. PEREYRA
+        </div>
+    </header>
+
+    <div class="id-bar">
+        <div class="id-field"><label>Paciente</label><input type="text" id="p-name" placeholder="Apellido y Nombre"></div>
+        <div class="id-field"><label>Edad</label><input type="text" id="p-age" placeholder="Años"></div>
+        <div class="id-field"><label>N° Historia Clínica</label><input type="text" id="p-dni" placeholder="Control Digital"></div>
+        <div class="id-field"><label>Perito Evaluador</label><input type="text" value="DR. Y MGTER. RUBÉN M. PEREYRA" readonly style="color: var(--text-dim);"></div>
+    </div>
+
+    <div id="main-layout">
+        <div class="sidebar">
+            <div class="nav-group-title">SERIE A: FIGURAS PARENTALES</div>
+            <button class="nav-btn active" onclick="loadTab(0)">Lámina A1 (Lám. 1: Violín)</button>
+            <button class="nav-btn" onclick="loadTab(1)">Lámina A2 (Lám. 2: Campo)</button>
+            <button class="nav-btn" onclick="loadTab(2)">Lámina A3 (Lám. 3BM: Suelo)</button>
+            <button class="nav-btn" onclick="loadTab(3)">Lámina AG (Lám. 4: Pareja)</button>
+
+            <div class="nav-group-title">SERIE B: ESTADOS YOICOS</div>
+            <button class="nav-btn" onclick="loadTab(4)">Lámina B1 (Lám. 6BM: Madre)</button>
+            <button class="nav-btn" onclick="loadTab(5)">Lámina B2 (Lám. 7BM: Padre)</button>
+            <button class="nav-btn" onclick="loadTab(6)">Lámina B3 (Lám. 8BM: Quir.)</button>
+            <button class="nav-btn" onclick="loadTab(7)">Lámina BG (Lám. 13MF: Cama)</button>
+
+            <div class="nav-group-title">SERIE C: EXPERIENCIA DEL VACÍO</div>
+            <button class="nav-btn" onclick="loadTab(8)">Lámina C1 (Lám. 12M: Hipn.)</button>
+            <button class="nav-btn" onclick="loadTab(9)">Lámina C2 (Lám. 10: Abrazo)</button>
+            <button class="nav-btn" onclick="loadTab(10)">Lámina C3 (Lám. 11: Rocas)</button>
+            <button class="nav-btn" onclick="loadTab(11)">Lámina CG (Lám. 14: Silueta)</button>
+
+            <div class="nav-group-title">CIERRE Y SÍNTESIS</div>
+            <button class="nav-btn" onclick="loadTab(12)">Lámina Blanca (Lám. 16)</button>
+            <button class="nav-btn" onclick="loadTab(13)" style="border-color: var(--cyan); color: var(--cyan);">Convergencia TAT Inconsciente</button>
+        </div>
+
+        <div id="workspace"></div>
+    </div>
+
+    <footer>
+        <button class="btn-action btn-print" onclick="descargarProtocoloBlanco()">🖨️ Protocolo de Registro A4</button>
+        <div style="display: flex; gap: 15px;">
+            <button class="btn-action" onclick="ejecutarAnalisisIA()">✨ Procesar Rigor Clínico (IA)</button>
+            <button class="btn-action btn-pdf" onclick="generarInformeFinal()">📥 Exportar Dictamen TAT</button>
+        </div>
+    </footer>
+
+<script>
+    const laminaeData = [
+        // SERIE A
+        { id: "A1", file: "TAT_A1.jpg", title: "LÁMINA A1 (LÁMINA 1) - NIÑO Y VIOLÍN", hint: "Explora la relación ante la tarea, metas, ideales personales, control de la frustración y la sumisión o rebeldía ante mandatos parentales silenciosos." },
+        { id: "A2", file: "TAT_A2.jpg", title: "LÁMINA A2 (LÁMINA 2) - ESCENA CAMPESINA", hint: "Fantasías de progreso, emancipación de los lazos familiares versus el arraigo y el conflicto edípico/vincular en la producción cooperativa." },
+        { id: "A3", file: "TAT_A3.jpg", title: "LÁMINA A3 (LÁMINA 3BM) - FIGURA EN EL SUELO", hint: "Foco crítico de ideación depresiva, manejo de la frustración severa, impulsividad, culpa y defensas del Yo ante la desesperanza extrema." },
+        { id: "AG", file: "TAT_AG.jpg", title: "LÁMINA AG (LÁMINA 4) - CONFLICTO DE PAREJA", hint: "Moviliza fantasías vinculares de pareja, dinámicas de celos, heteroagresividad, impulsos sexuales y el objeto protector vs amenazante." },
+        // SERIE B
+        { id: "B1", file: "TAT_B1.jpg", title: "LÁMINA B1 (LÁMINA 6BM) - MADRE E HIJO JOVEN", hint: "Exploración de la relación afectiva e intrapsíquica con la imago materna. Sentimientos de culpa, reproche, abandono y autonomía." },
+        { id: "B2", file: "TAT_B2.jpg", title: "LÁMINA 7BM - PADRE E HIJO JOVEN", hint: "Exploración de la relación ante la imago paterna, figuras de autoridad, aceptación de consejos, herencia ideológica o sumisión jerárquica." },
+        { id: "B3", file: "TAT_B3.jpg", title: "LÁMINA B3 (LÁMINA 8BM) - ESCENA QUIRÚRGICA", hint: "Fantasías de daño corporal, agresividad profunda sublimada, castración y capacidad de reparación de las figuras del entorno." },
+        { id: "BG", file: "TAT_BG.jpg", title: "LÁMINA BG (LÁMINA 13MF) - ESCENA EN LA CAMA", hint: "Área crítica de la sexualidad adulta fusionada con impulsos de agresión, culpa post-coital, duelos de pareja o tendencias sádico-masoquistas." },
+        // SERIE C
+        { id: "C1", file: "TAT_C1.jpg", title: "LÁMINA C1 (LÁMINA 12M) - FIGURA SOBRE EL JOVEN", hint: "Moviliza la transferencia directa, pasividad, dependencia relacional, control omnipotente y miedos a la intrusión o manipulación externa." },
+        { id: "C2", file: "TAT_C2.jpg", title: "LÁMINA C2 (LÁMINA 10) - ROSTROS ABRAZADOS", hint: "Capacidad de intimidad, fusión afectiva, elaboración de duelos o ansiedades de separación. Parámetro de calidez objetal pura." },
+        { id: "C3", file: "TAT_C3.jpg", title: "LÁMINA C3 (LÁMINA 11) - PAISAJE ROCOSO ARCAICO", hint: "Activación del Yo ante el desamparo puro o estímulos desorganizados. Filtra la angustia arcaica inconsciente o defensas esquizoides." },
+        { id: "CG", file: "TAT_CG.jpg", title: "LÁMINA CG (LÁMINA 14) - SILUETA EN LA VENTANA", hint: "Proyección del Yo interior en soledad. Filtra introspección saludable, fantasías de escape, aislamiento existencial o ideación autodestructiva." },
+        // BLANCA
+        { id: "Blanca", file: "TAT_Blanca.jpg", title: "LÁMINA 16 - PROYECCIÓN PURA (LÁMINA BLANCA)", hint: "Ausencia total de soporte físico. El paciente debe estructurar el afuera desde sus propias representaciones de objeto y optimización yoica." }
+    ];
+
+    let currentTab = 0;
+    let storage = {};
+    let aiReport = "";
+
+    function loadTab(idx) {
+        saveCurrentData();
+        currentTab = idx;
+        const container = document.getElementById('workspace');
+        
+        if (idx === 13) {
+            container.innerHTML = `
+                <h2 class="slide-subtitle">MATRIZ DE CONVERGENCIA DE APERCEPCIÓN ADULTA (IA)</h2>
+                <div style="width:100%;">
+                    <div class="ia-box" id="ia-output">${aiReport || 'Presione "PROCESAR RIGOR CLÍNICO (IA)" en la barra inferior para compilar los hallazgos estructurales del TAT...'}</div>
+                </div>
+            `;
+            return;
+        }
+
+        const lam = laminaeData[idx];
+        container.innerHTML = `
+            <h2 class="slide-subtitle">${lam.title}</h2>
+            <div class="section-grid">
+                <div>
+                    <div class="input-group">
+                        <label class="hint-label" data-hint="${lam.hint}">1. APERCEPCIÓN Y PERCEPCIÓN REAL ( Murray / Bellak )</label>
+                        <select id="tat-${lam.id}-percepcion">
+                            <option value="adecuada">Percepción Conservada (Recorta adecuadamente los elementos de la lámina)</option>
+                            <option value="omision">Omisión de Figuras Esenciales (Negación / Mecanismo de Aislamiento)</option>
+                            <option value="adicion">Adición de Contenidos/Personajes (Proyección Masiva / Alerta Persecutoria)</option>
+                            <option value="distorsion">Distorsión Severa (Fallas en el Juicio de Realidad / Proceso Primario)</option>
+                        </select>
+                    </div>
+                    
+                    <div class="input-group">
+                        <label class="hint-label" data-hint="Lógica asociativa: Inicio, desarrollo y desenlace. Evalúe si la historia queda trunca, es puramente descriptiva, o tiene una resolución adaptativa.">2. DINÁMICA NARRATIVA Y ARTICULACIÓN LÓGICA</label>
+                        <select id="tat-${lam.id}-historia">
+                            <option value="coherente">Articulación Coherente (Pasado, Presente y Futuro Lógicos)</option>
+                            <option value="descriptiva">Estructura Plana / Descriptiva (Disociación Defensiva / Rigidez Obsesiva)</option>
+                            <option value="bloqueada">Desenlace Bloqueado / Suspensión de la Historia (Invasión de Angustia)</option>
+                            <option value="fragmentada">Disgregación / Pérdida del Hilo Lógico (Esfera de Desorganización Crítica)</option>
+                        </select>
+                    </div>
+
+                    <div class="input-group">
+                        <label class="hint-label" data-hint="¿Cómo se resuelven los impulsos inconscientes (Ello) frente a las exigencias morales (Superyó)?">3. INTEGRACIÓN DE PULSIÓN Y DEFENSA</label>
+                        <select id="tat-${lam.id}-defensa">
+                            <option value="adaptativa">Defensas Adaptativas Sólidas (Sublimación / Integración Yoica)</option>
+                            <option value="represion">Represión Masiva / Inhibición de la Acción</option>
+                            <option value="persecutorio">Vínculos de Control Rígido / Hostilidad Proyectada</option>
+                            <option value="acting">Propensión al Acting-Out / Desborde del Impulso Inconsciente</option>
+                        </select>
+                    </div>
+                </div>
+
+                <div>
+                    <div class="stimulus-container">
+                        <label style="color:var(--cyan); font-size:10px; font-weight:bold; margin-bottom:5px; display:block; text-align:left; width:100%;">ESTÍMULO MULTIMEDIA TAT</label>
+                        <img src="${lam.file}" class="stimulus-img" onerror="this.src='https://via.placeholder.com/260x160?text=Falta+${lam.file}';">
+                    </div>
+
+                    <div class="input-group">
+                        <label style="font-size:11px; color:var(--cyan); font-weight:bold; text-transform:uppercase;">Transcripción Literal del Relato</label>
+                        <textarea id="tat-${lam.id}-text" style="height:110px; resize:none;" placeholder="Registrar la producción verbal literal del paciente..."></textarea>
+                    </div>
+                    <div class="input-group">
+                        <label style="font-size:10px; color:var(--text-dim);">Tiempos y Latencias Observadas</label>
+                        <input type="text" id="tat-${lam.id}-time" placeholder="Ej: Latencia: 6s | Bloqueo al mencionar la figura femenina..." style="font-family: var(--font-mono); font-size:12px; padding:6px 10px;">
+                    </div>
+                </div>
+            </div>
+        `;
+
+        document.querySelectorAll('.nav-btn').forEach((b, i) => {
+            if(i === idx) b.classList.add('active');
+            else b.classList.remove('active');
+        });
+
+        restoreCurrentData();
+    }
+
+    function saveCurrentData() {
+        const inputs = document.querySelectorAll('#workspace select, #workspace textarea, #workspace input');
+        inputs.forEach(i => storage[i.id] = i.value);
+    }
+
+    function restoreCurrentData() {
+        const inputs = document.querySelectorAll('#workspace select, #workspace textarea, #workspace input');
+        inputs.forEach(i => {
+            if(storage[i.id] !== undefined) i.value = storage[i.id];
+        });
+    }
+
+    function ejecutarAnalisisIA() {
+        saveCurrentData();
+        
+        let paciente = document.getElementById('p-name').value || "S/D";
+        let edad = document.getElementById('p-age').value || "S/D";
+        
+        let report = `================================================================================\n`;
+        report += `    MATRIZ DE CONVERGENCIA DE APERCEPCIÓN ADULTA - MOTOR TAT IA ÉLITE      \n`;
+        report += `================================================================================\n`;
+        report += `PACIENTE: ${paciente} | EDAD: ${edad} AÑOS\n`;
+        report += `ANÁLISIS DE RECURRENCIAS TRISÉRICAS DE LA PERSONALIDAD PROFUNDA\n`;
+        report += `--------------------------------------------------------------------------------\n\n`;
+
+        let indicadores = { neurosis: 0, psicotica: 0, borderline: 0, paranoide: 0, depresivo: 0 };
+
+        laminaeData.forEach(lam => {
+            let p = storage[`tat-${lam.id}-percepcion`];
+            let h = storage[`tat-${lam.id}-historia`];
+            let d = storage[`tat-${lam.id}-defensa`];
+
+            if(p === 'distorsion' || h === 'fragmentada') { indicadores.psicotica += 3; }
+            if(p === 'adicion' || d === 'persecutorio') { indicadores.paranoide += 2; }
+            if(p === 'omision' || h === 'bloqueada') { indicadores.depresivo += 2; }
+            if(d === 'acting') { indicadores.borderline += 2; }
+        });
+
+        report += `1. EVALUACIÓN DE VECTORES ASOCIATIVOS PREVALENTES:\n\n`;
+        
+        report += `   [ SERIE A - Figuras Parentales y Autoridad ]:\n`;
+        if(storage['tat-A3-historia'] === 'bloqueada' || storage['tat-B1-percepcion'] === 'omision') {
+            report += `   ▶ Alerta: Núcleos de angustia fijados ante imagos de autoridad / figuras maternas.\n`;
+        } else {
+            report += `   ▶ Estado: Adecuada tolerancia formal ante el conflicto edípico o normativo.\n`;
+        }
+
+        report += `\n   [ SERIE B - Estados Yoicos y Sexualidad ]:\n`;
+        if(storage['tat-BG-defensa'] === 'acting' || storage['tat-B3-percepcion'] === 'adicion') {
+            report += `   ▶ Alerta: Emergencia de impulsos hostiles o sádico-masoquistas en contenidos de pareja.\n`;
+        } else {
+            report += `   ▶ Estado: Adecuada mediatización defensiva ante estímulos de alto impacto instintivo.\n`;
+        }
+
+        report += `\n   [ SERIE C - Experiencia del Vacío e Introspección ]:\n`;
+        if(storage['tat-CG-historia'] === 'bloqueada' || storage['tat-C3-percepcion'] === 'distorsion') {
+            report += `   ▶ Alerta: Labilidad crítica ante situaciones de soledad o estructuración del vacío.\n`;
+        } else {
+            report += `   ▶ Estado: Capacidad de introspección y recursos adaptativos del Yo conservados.\n`;
+        }
+
+        report += `\n--------------------------------------------------------------------------------\n`;
+        report += `2. CONFIGURACIÓN METAPSICOLÓGICA PREVALENTE (CONVERGENCIA TAT):\n`;
+        report += `--------------------------------------------------------------------------------\n`;
+
+        let maxConst = "Ninguna";
+        let maxVal = 0;
+        for (let c in indicadores) {
+            if (indicadores[c] > maxVal) {
+                maxVal = indicadores[c];
+                maxConst = c;
+            }
+        }
+
+        if (maxVal < 3) {
+            report += `▶ IMPRESIÓN ESTRUCTURAL: CONFIGURACIÓN INTEGRADA / ORGANIZACIÓN NEURÓTICA ESTABLE\n`;
+            report += `  Adecuado control de impulsos. El Yo utiliza mecanismos defensivos eficaces (represión,\n`;
+            report += `  sublimación adaptativa) manteniendo indemne el lazo de realidad formal.\n`;
+        } else if (maxConst === 'psicotica') {
+            report += `▶ IMPRESIÓN ESTRUCTURAL: COMPATIBLE CON LA ESFERA DE DESORGANIZACIÓN PSICÓTICA\n`;
+            report += `  Quiebres en la lógica formal, pérdida del hilo narrativo o distorsiones de los estímulos.\n`;
+            report += `  El proceso primario de pensamiento emerge sin diques de contención yoica.\n`;
+        } else if (maxConst === 'paranoide') {
+            report += `▶ IMPRESIÓN ESTRUCTURAL: MATRIZ DE RASGOS PERSECUTORIOS / VIGILANCIA\n`;
+            report += `  Los vínculos proyectados se recortan bajo dinámicas de sospecha, control asfixiante\n`;
+            report += `  o agresión ambiental. Mecanismo de proyección masivo operando ante el estímulo.\n`;
+        } else if (maxConst === 'depresivo') {
+            report += `▶ IMPRESIÓN ESTRUCTURAL: CONFIGURACIÓN AFECTIVA DE CORTE DEPRESIVO-MELANCÓLICO\n`;
+            report += `  Frecuentes bloqueos narrativos, desenlaces desesperanzados o detención vital de las historias.\n`;
+            report += `  Alta resonancia de culpa interna ante las imagos parentales.\n`;
+        } else if (maxConst === 'borderline') {
+            report += `▶ IMPRESIÓN ESTRUCTURAL: ESFERA BORDERLINE / LABILIDAD EN EL CONTROL DE IMPULSOS\n`;
+            report += `  Historias marcadas por pasajes al acto directos (acting-out) y labilidad defensiva severa\n`;
+            report += `  ante estímulos con fuerte carga pulsional afectiva o sexual.\n`;
+        }
+
+        report += `\n================================================================================\n`;
+        report += `CRITERIO DE RECURRENCIA TRANS-BATERÍA: Contrastar el presente mapa vincular con\n`;
+        report += `los índices de control y el tipo de lazo objetal obtenidos en el TRO y Rorschach.\n`;
+        report += `================================================================================`;
+
+        aiReport = report;
+        if(currentTab === 13) {
+            document.getElementById('ia-output').innerHTML = aiReport;
+        } else {
+            loadTab(13);
+        }
+    }
+
+    function descargarProtocoloBlanco() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        
+        doc.setFont("helvetica", "bold"); doc.setFontSize(11);
+        doc.text("SISTEMA ÉLITE 7.0 - PROTOCOLO DE REGISTRO EN CAMPO (TAT)", 20, 18);
+        doc.setFontSize(9); doc.text("Director Supervisor: Dr. y Mgter. Rubén M. Pereyra", 20, 23);
+        doc.setDrawColor(0, 255, 255); doc.line(20, 26, 190, 26);
+        
+        doc.setTextColor(0,0,0); doc.setFontSize(10);
+        doc.text(`Paciente: _____________________________________   Edad: ______   Fecha: ___/___/___`, 20, 36);
+        
+        let y = 48;
+        laminaeData.forEach((lam, idx) => {
+            if (idx === 6 || idx === 12) { doc.addPage(); y = 20; }
+            doc.setFont("helvetica", "bold"); doc.setFontSize(9);
+            doc.text(`${lam.id} - ${lam.title}`, 20, y);
+            y += 5;
+            doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(120,120,120);
+            doc.text("Respuesta literal, latencias y observaciones dinámicas:", 22, y);
+            y += 18;
+            doc.setDrawColor(230,230,230); doc.line(20, y, 190, y);
+            y += 7;
+        });
+
+        window.open(doc.output('bloburl'));
+    }
+
+    function generarInformeFinal() {
+        saveCurrentData();
+        if(!aiReport) ejecutarAnalisisIA();
+
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+
+        // Banner Cian Élite Quirúrgico
+        doc.setFillColor(0, 150, 180); doc.rect(0, 0, 210, 42, 'F');
+        doc.setTextColor(255, 255, 255); doc.setFontSize(13); doc.setFont("helvetica", "bold");
+        doc.text("SISTEMA ÉLITE 7.0 - Departamento de Psicodiagnóstico", 20, 18);
+        doc.setFontSize(11); doc.text("Director General: Dr. y Mgter. Rubén M. Pereyra", 20, 24);
+        doc.setFontSize(9); doc.setFont("helvetica", "normal");
+        doc.text("Especialista en Psicoterapia Focalizada | Doctor en Neurociencias", 20, 30);
+        doc.line(20, 34, 190, 34);
+
+        doc.setTextColor(0, 0, 0); doc.setFontSize(10);
+        doc.text(`PACIENTE: ${document.getElementById('p-name').value || 'S/D'}`, 20, 52);
+        doc.text(`EDAD: ${document.getElementById('p-age').value || 'S/D'} AÑOS`, 120, 52);
+        doc.text(`HISTORIA CLÍNICA: ${document.getElementById('p-dni').value || 'S/D'}`, 20, 58);
+        doc.setDrawColor(150, 150, 150); doc.line(20, 63, 190, 63);
+
+        let y = 73;
+        doc.setFont("helvetica", "bold"); doc.setFontSize(11);
+        doc.text("DICTAMEN PSICODIAGNÓSTICO NARRATIVO PROFUNDO (TAT)", 20, y);
+        y += 10;
+        
+        doc.setFont("courier", "normal"); doc.setFontSize(9.5);
+        const splitReport = doc.splitTextToSize(aiReport, 170);
+        
+        splitReport.forEach(line => {
+            if (y > 270) { doc.addPage(); y = 20; }
+            doc.text(line, 20, y);
+            y += 5;
+        });
+
+        y += 15;
+        if (y > 240) { doc.addPage(); y = 20; }
+        doc.setDrawColor(160,160,160); doc.line(60, y, 150, y); y += 5;
+        doc.setFont("helvetica", "bold"); doc.setFontSize(10);
+        doc.text("DR. Y MGTER. RUBÉN M. PEREYRA", 105, y, {align: 'center'}); y += 4;
+        doc.setFont("helvetica", "normal"); doc.setFontSize(8.5); doc.setTextColor(90,90,90);
+        doc.text("Departamento de Psicodiagnóstico Clínico de Adultos", 105, y, {align: 'center'});
+
+        window.open(doc.output('bloburl'));
+    }
+
+    window.onload = () => loadTab(0);
+</script>
+</body>
+</html>
